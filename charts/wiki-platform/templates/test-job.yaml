@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "wiki-platform.fullname" . }}-smoke-{{ .Release.Revision }}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: smoke
+          image: curlimages/curl:8.10.1
+          command:
+            - sh
+            - -c
+            - |
+              for i in $(seq 1 30); do
+                if curl -fsS http://{{ include "wiki-platform.fullname" . }}:{{ .Values.service.port }}/healthz; then
+                  echo "Smoke test OK"; exit 0;
+                fi
+                echo "Nouvel essai..."; sleep 5;
+              done
+              echo "Smoke test KO"; exit 1
+

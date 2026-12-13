@@ -1,0 +1,57 @@
+{{- if .Values.backup.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "wiki-platform.fullname" . }}-backup
+  annotations:
+    helm.sh/resource-policy: keep
+    argocd.argoproj.io/sync-options: Delete=false
+spec:
+  accessModes: ["ReadWriteOnce"]
+  {{- if .Values.backup.storageClass }}
+  storageClassName: {{ .Values.backup.storageClass | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.backup.size }}
+
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "wiki-platform.fullname" . }}-backup
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: pg-dump
+              image: postgres:16-alpine
+              env:
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ include "wiki-platform.dbSecret" .}}
+                      key: {{ .Values.postgresql.auth.secretKey }}
+              command:
+                - sh
+                - -c
+                - |
+                  set -eu
+                  FILE=/backup/wiki-$(date +%Y%m%d-%H%M).sql.gz
+                  pg_dump -h {{ include "wiki-platform.dbHost" . }} -U {{ .Values.postgresql.auth.username }} -d {{ .Values.postgresql.auth.database }} | gzip > "$FILE"
+                  find /backup -type f -name 'wiki-*.sql.gz' -mtime +{{ .Values.backup.retentionDays }} -delete
+                  ls -lh /backup
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+          volumes:
+            - name: backup
+              persistentVolumeClaim:
+                claimName: {{ include "wiki-platform.fullname" . }}-backup
+{{- end }}
+
