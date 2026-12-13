@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: wiki-platform
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - env: staging
+            values: values-staging.yaml
+          - env: prod
+            values: values-prod.yaml
+  template:
+    metadata:
+      name: 'wiki-{{.env}}'
+    spec:
+      project: wiki
+      source:
+        repoURL: https://github.com/ChaiboubY07/tp-k8s
+        targetRevision: HEAD
+        path: charts/wiki-platform
+        helm:
+          valueFiles:
+            - '{{.values}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'wiki-{{.env}}'
+      syncPolicy:
+        syncOptions:
+          - CreateNamespace=false
+  templatePatch: |
+    {{- if eq .env "staging" }}
+    spec:
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+    {{- end }}

@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: wiki
+  namespace: argocd
+spec:
+  description: Projet Wiki.js — staging et production
+  sourceRepos:
+    - https://github.com/ChaiboubY07/tp-k8s
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: wiki-staging
+    - server: https://kubernetes.default.svc
+      namespace: wiki-prod
+  clusterResourceWhitelist: []
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: ResourceQuota
+    - group: ""
+      kind: LimitRange
+  orphanedResources:
+    warn: true

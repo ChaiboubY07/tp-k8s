@@ -1,7 +1,7 @@
 replicaCount: 2
 ha: true
 ingress:
-  host: wiki.tp.local
+  host: wiki-prod.tp.local
 resources:
   requests:
     cpu: 100m
