@@ -5,7 +5,8 @@ metadata:
   name: {{ include "wiki-platform.fullname" . }}-backup
   annotations:
     helm.sh/resource-policy: keep
-    argocd.argoproj.io/sync-options: Delete=false,SkipHealthCheck=true
+    argocd.argoproj.io/sync-options: Delete=false
+    argocd.argoproj.io/skip-health-check: "true"
 spec:
   accessModes: ["ReadWriteOnce"]
   {{- if .Values.backup.storageClass }}
