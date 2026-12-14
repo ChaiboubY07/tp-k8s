@@ -8,9 +8,7 @@ postgresql:
 backup:
   enabled: false
 networkPolicy:
-  enabled: false
-image:
-  tag: "2.5-hotfix"
+  enabled: true
 resources:
   requests:
     cpu: 100m
