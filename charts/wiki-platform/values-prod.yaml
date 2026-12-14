@@ -25,4 +25,4 @@ backup:
   retentionDays: 7
   size: 5Gi
 networkPolicy:
-  enabled: false
+  enabled: true

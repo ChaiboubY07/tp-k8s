@@ -27,6 +27,9 @@ spec:
   jobTemplate:
     spec:
       template:
+        metadata:
+          labels:
+            db-access: "true"
         spec:
           restartPolicy: OnFailure
           containers:
