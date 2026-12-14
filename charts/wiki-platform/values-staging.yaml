@@ -8,7 +8,7 @@ postgresql:
 backup:
   enabled: false
 networkPolicy:
-  enabled: false
+  enabled: true
 resources:
   requests:
     cpu: 100m
